@@ -186,7 +186,7 @@ ${formattedMessage}`;
           <div className="flex items-center justify-center">
             <button
               type="submit"
-              className={`bg-gradient-to-r from-blue-300 to-blue-800 hover:from-blue-400 hover:to-blue-900 text-white font-bold py-3 px-6 rounded-lg focus:outline-none focus:shadow-outline w-full transition-opacity duration-150 ${isSubmitting ? 'opacity-75 cursor-not-allowed' : ''}`}
+              className={`bg-gradient-to-r from-amber-400 to-orange-800 hover:from-amber-500 hover:to-orange-900 text-white font-bold py-3 px-6 rounded-lg focus:outline-none focus:shadow-outline w-full transition-opacity duration-150 ${isSubmitting ? 'opacity-75 cursor-not-allowed' : ''}`}
               disabled={isSubmitting}
             >
               {isSubmitting ? (

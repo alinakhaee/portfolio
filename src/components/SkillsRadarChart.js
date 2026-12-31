@@ -1,25 +1,13 @@
 import React from 'react';
 import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer } from 'recharts';
-
-const skillsData = [
-  { skill: 'Python', skillMobile: 'Python', level: 95 },
-  { skill: 'Django', skillMobile: 'Django', level: 95 },
-  { skill: 'Java', skillMobile: 'Java', level: 100 },
-  { skill: 'Spring Boot', skillMobile: 'Spring', level: 100 },
-  { skill: 'React.js', skillMobile: 'React', level: 90 },
-  { skill: 'React Native', skillMobile: 'RN', level: 90 },
-  { skill: 'SQL', skillMobile: 'SQL', level: 95 },
-  { skill: 'RAG & LLMs', skillMobile: 'RAG', level: 90 },
-  { skill: 'Cloud Security', skillMobile: 'Security', level: 90 },
-  { skill: 'GCP', skillMobile: 'GCP', level: 100 },
-  { skill: 'AWS', skillMobile: 'AWS', level: 85 },
-  { skill: 'Docker', skillMobile: 'Docker', level: 90 },
-  { skill: 'Kubernetes', skillMobile: 'K8s', level: 75 },
-];
+import { skillsData, radarHoverNote } from '../data/portfolioData';
 
 export default function SkillsRadarChart() {
   // Hook to detect mobile screen size
   const [isMobile, setIsMobile] = React.useState(false);
+  const [showStackNote, setShowStackNote] = React.useState(false);
+  const [notePosition, setNotePosition] = React.useState({ x: 0, y: 0 });
+  const chartWrapRef = React.useRef(null);
   
   React.useEffect(() => {
     const checkMobile = () => {
@@ -30,6 +18,30 @@ export default function SkillsRadarChart() {
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
+
+  const updateNotePosition = (event) => {
+    const bounds = chartWrapRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+    setNotePosition({
+      x: event.clientX - bounds.left,
+      y: event.clientY - bounds.top,
+    });
+  };
+
+  const handleRadarEnter = (event) => {
+    updateNotePosition(event);
+    setShowStackNote(true);
+  };
+
+  const handleRadarMove = (event) => {
+    if (showStackNote) {
+      updateNotePosition(event);
+    }
+  };
+
+  const handleRadarLeave = () => {
+    setShowStackNote(false);
+  };
 
   // Prepare data with responsive skill names
   const responsiveSkillsData = skillsData.map(item => ({
@@ -42,9 +54,9 @@ export default function SkillsRadarChart() {
       <h2 className="text-3xl font-bold text-white mb-8 text-center">Technical Skills</h2>
       
       {/* Glassmorphism container */}
-      <div className="bg-white bg-opacity-10 backdrop-blur-lg rounded-2xl p-4 md:p-8 border border-white border-opacity-20 shadow-2xl">
+      <div className="bg-white bg-opacity-10 backdrop-blur-lg rounded-2xl p-6 md:p-10 border border-white border-opacity-20 shadow-2xl">
         {/* Glowing background effect */}
-        <div className="relative">
+        <div className="relative" ref={chartWrapRef}>
           {/* Glow effect background */}
           <div 
             className="absolute inset-0 rounded-2xl opacity-30"
@@ -59,8 +71,8 @@ export default function SkillsRadarChart() {
             <RadarChart 
               data={responsiveSkillsData} 
               margin={isMobile ? 
-                { top: 20, right: 30, bottom: 20, left: 30 } : 
-                { top: 40, right: 60, bottom: 40, left: 60 }
+                { top: 28, right: 42, bottom: 28, left: 42 } : 
+                { top: 48, right: 72, bottom: 48, left: 72 }
               }
               style={{
                 filter: 'drop-shadow(0 0 20px rgba(250, 207, 37, 0.3))',
@@ -121,6 +133,14 @@ export default function SkillsRadarChart() {
                 }}
                 style={{
                   filter: 'drop-shadow(0 0 15px rgba(250, 207, 37, 0.6))',
+                  cursor: 'pointer',
+                }}
+                onMouseEnter={handleRadarEnter}
+                onMouseMove={handleRadarMove}
+                onMouseLeave={handleRadarLeave}
+                onClick={(event) => {
+                  updateNotePosition(event);
+                  setShowStackNote((open) => !open);
                 }}
               />
               
@@ -143,6 +163,19 @@ export default function SkillsRadarChart() {
               mixBlendMode: 'screen',
             }}
           />
+          {showStackNote && (
+            <div
+              className="absolute z-20 max-w-xs sm:max-w-sm rounded-xl border border-white/20 bg-[#1b1240]/95 px-4 py-3 text-sm leading-relaxed text-white shadow-2xl pointer-events-none"
+              style={{
+                left: Math.min(notePosition.x + 16, (chartWrapRef.current?.clientWidth || 320) - 280),
+                top: Math.max(notePosition.y - 12, 8),
+                transform: 'translateY(-100%)',
+              }}
+              role="tooltip"
+            >
+              {radarHoverNote}
+            </div>
+          )}
         </div>
         
         {/* Skill level legend */}

@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 
-const navItems = ['Hey', 'Work', 'Skills', 'Chat'];
+const navItems = [
+  { id: 'Hey', label: 'Hey!' },
+  { id: 'Work', label: 'Me...' },
+  { id: 'Chat', label: 'Chat?' },
+];
 
 export default function Header({ onNavClick }) {
   const [selectedItem, setSelectedItem] = useState('Hey');
@@ -17,19 +21,19 @@ export default function Header({ onNavClick }) {
         {navItems.map((item) => (
           <button
             type="button"
-            key={item}
-            className={`nav-item text-white text-lg font-medium hover:text-yellow-300 transition-colors duration-300 border-0 cursor-pointer ${
-              selectedItem === item ? 'bg-transparent' : ''
+            key={item.id}
+            className={`nav-item text-white text-lg font-medium hover:text-sky-200 transition-colors duration-300 border-0 cursor-pointer ${
+              selectedItem === item.id ? 'bg-transparent' : ''
             }`}
             style={{
-              backgroundColor: selectedItem === item ? 'rgba(100,100,100,0.2)' : 'rgba(0,0,0,0)',
+              backgroundColor: selectedItem === item.id ? 'rgba(100,100,100,0.2)' : 'rgba(0,0,0,0)',
               borderRadius: '9999px',
               padding: '8px 16px',
               transition: 'background-color 0.3s ease',
             }}
-            onClick={e => handleClick(e, item)}
+            onClick={e => handleClick(e, item.id)}
           >
-            {item}
+            {item.label}
           </button>
         ))}
       </nav>

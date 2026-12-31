@@ -1,16 +1,5 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
-
-// Example intervals with start/end dates (YYYY-MM)
-const intervals = [
-  // { title: 'Born', color: 'bg-yellow-300', start: '2000-01', end: '2000-01' },
-  { title: 'Bachelor\'s Education', color: 'bg-blue-300', start: '2018-09', end: '2023-03' },
-  { title: 'Master\'s Education', color: 'bg-green-300', start: '2023-09', end: '2025-05' },
-  { title: 'Part Software Group', color: 'bg-purple-300', start: '2020-04', end: '2020-08' },
-  { title: 'Smart Construction Group', color: 'bg-pink-300', start: '2020-10', end: '2021-09' },
-  { title: 'Neshan Maps & Navigator', color: 'bg-orange-300', start: '2021-08', end: '2025-02' },
-  { title: 'MealLens AI', color: 'bg-red-400', start: '2025-05', end: '2025-08' },
-  { title: 'Prompta AI (present)', color: 'bg-indigo-400', start: '2025-09', end: '2026-09' },
-];
+import React, { useMemo, useEffect, useState } from 'react';
+import { timelineIntervals as intervals, timelineRange, timelineCheckpoints } from '../data/portfolioData';
 
 // Helper function to convert YYYY-MM to months since a base year (e.g., 2000)
 function dateToMonths(dateStr) {
@@ -19,8 +8,8 @@ function dateToMonths(dateStr) {
 }
 
 // Find min and max months for scaling
-const minTimelineDate = '2018-07'; // Start timeline a bit before the first event for padding
-const maxTimelineDate = '2026-11'; // End timeline a bit after the last event for padding
+const minTimelineDate = timelineRange.start; // Start timeline a bit before the first event for padding
+const maxTimelineDate = timelineRange.end; // End timeline a bit after the last event for padding
 
 const minMonth = dateToMonths(minTimelineDate);
 const maxMonth = dateToMonths(maxTimelineDate);
@@ -57,38 +46,7 @@ function assignRowsToIntervals(intervalsToAssign) {
   return result;
 }
 
-// const intervalsWithRows = assignRows(intervals); // Original non-memoized
-
-// Modal component for displaying interval details
-function IntervalModal({ isOpen, onClose, interval }) {
-  if (!isOpen) return null;
-
-  return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg p-6 max-w-md w-full mx-auto relative shadow-xl">
-        <button
-          onClick={onClose}
-          className="absolute top-3 right-3 text-gray-400 hover:text-gray-600"
-        >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-        <h3 className="text-xl font-bold mb-4 text-gray-800">{interval.title}</h3>
-        <div className="space-y-3">
-          <div>
-            <p className="text-sm text-gray-500">Duration</p>
-            <p className="font-medium text-gray-700">{interval.start} to {interval.end}</p>
-          </div>
-          {/* Add more details here as needed */}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export default function StoryTimeline() {
-  const [selectedInterval, setSelectedInterval] = useState(null);
+export default function StoryTimeline({ onSelectExperience }) {
   const [timelineDimensions, setTimelineDimensions] = useState({
     width: 0,
     pxPerMonth: 0,
@@ -96,42 +54,42 @@ export default function StoryTimeline() {
 
   const intervalsWithRows = useMemo(() => assignRowsToIntervals(intervals), []);
 
-  const calculateTimelineDimensions = useCallback(() => {
-    const screenWidth = window.innerWidth;
-    // Adjust overall padding based on screen size
-    const horizontalPadding = screenWidth < 768 ? 32 : 80; // e.g., 32px for mobile, 80px for desktop
-    const availableWidth = screenWidth - horizontalPadding;
-    
-    // Determine pxPerMonth dynamically, with a minimum for readability
-    // Let's say minimum 10px per month on small screens, up to 30-50px on larger ones
-    let calculatedPxPerMonth = availableWidth / totalMonthsInRange;
-    if (screenWidth < 768) { // Mobile
-        calculatedPxPerMonth = Math.max(15, calculatedPxPerMonth);
-    } else if (screenWidth < 1024) { // Tablet
-        calculatedPxPerMonth = Math.max(20, calculatedPxPerMonth);
-    } else { // Desktop
-        calculatedPxPerMonth = Math.max(25, calculatedPxPerMonth);
-    }
-    
-    const newTimelineWidth = totalMonthsInRange * calculatedPxPerMonth;
-
-    setTimelineDimensions({
-      width: newTimelineWidth,
-      pxPerMonth: calculatedPxPerMonth,
-    });
-  }, []);
-
   useEffect(() => {
+    const calculateTimelineDimensions = () => {
+      const screenWidth = window.innerWidth;
+      // Adjust overall padding based on screen size
+      const horizontalPadding = screenWidth < 768 ? 32 : 80; // e.g., 32px for mobile, 80px for desktop
+      const availableWidth = screenWidth - horizontalPadding;
+
+      // Determine pxPerMonth dynamically, with a minimum for readability
+      // Let's say minimum 10px per month on small screens, up to 30-50px on larger ones
+      let calculatedPxPerMonth = availableWidth / totalMonthsInRange;
+      if (screenWidth < 768) { // Mobile
+          calculatedPxPerMonth = Math.max(15, calculatedPxPerMonth);
+      } else if (screenWidth < 1024) { // Tablet
+          calculatedPxPerMonth = Math.max(20, calculatedPxPerMonth);
+      } else { // Desktop
+          calculatedPxPerMonth = Math.max(25, calculatedPxPerMonth);
+      }
+
+      const newTimelineWidth = totalMonthsInRange * calculatedPxPerMonth;
+
+      setTimelineDimensions({
+        width: newTimelineWidth,
+        pxPerMonth: calculatedPxPerMonth,
+      });
+    };
+
     calculateTimelineDimensions();
     window.addEventListener('resize', calculateTimelineDimensions);
     return () => window.removeEventListener('resize', calculateTimelineDimensions);
-  }, [calculateTimelineDimensions]);
+  }, []);
 
   const { width: finalTimelineWidth, pxPerMonth } = timelineDimensions;
 
   const maxRow = Math.max(0, ...intervalsWithRows.map(i => i.row));
   // Increase base height per row and overall padding slightly for better spacing
-  const timelineHeight = (maxRow + 1) * 100 + 80; // 100px per row, 80px vertical padding
+  const timelineHeight = (maxRow + 1) * 100 + 112; // 100px per row, plus room for checkpoint labels
 
   if (finalTimelineWidth === 0) {
     return <div className="text-center p-10">Loading timeline...</div>; // Or a spinner
@@ -201,47 +159,88 @@ export default function StoryTimeline() {
             })}
           </div>
 
+          {/* Life checkpoints */}
+          {timelineCheckpoints.map((checkpoint) => {
+            const left = Math.max(0, (dateToMonths(checkpoint.date) - minMonth) * pxPerMonth);
+            return (
+              <div
+                key={checkpoint.id}
+                className="absolute top-0 bottom-0 pointer-events-none"
+                style={{ left: `${left}px`, zIndex: 3 }}
+              >
+                <div
+                  className="absolute top-10 bottom-8 w-0.5"
+                  style={{
+                    background: 'linear-gradient(to bottom, rgba(255, 251, 230, 0.15), rgba(255, 251, 230, 0.95), rgba(255, 251, 230, 0.15))',
+                  }}
+                />
+                <div
+                  className="absolute bottom-2 whitespace-nowrap text-[10px] sm:text-xs font-semibold text-[#fffbe6]"
+                  style={{
+                    left: '0',
+                    transform: 'translateX(-50%)',
+                  }}
+                >
+                  {checkpoint.label}
+                </div>
+              </div>
+            );
+          })}
+
           {/* Intervals */}
-          {intervalsWithRows.map((interval, idx) => {
+          {intervalsWithRows.map((interval) => {
             const left = (dateToMonths(interval.start) - minMonth) * pxPerMonth;
-            const currentIntervalWidth = (dateToMonths(interval.end) - dateToMonths(interval.start) + 1) * pxPerMonth;
-            // Ensure minimum width for very short intervals for text readability
-            const displayWidth = Math.max(currentIntervalWidth, pxPerMonth * 1.5); // Min width of 1.5 months
+            const displayWidth = Math.max(
+              (dateToMonths(interval.end) - dateToMonths(interval.start) + 1) * pxPerMonth,
+              36
+            );
+            const isCompact = displayWidth < 260;
+            const label = isCompact ? interval.role : interval.title;
+            const isEducation = interval.type === 'education';
+            const isFeatured = interval.featured;
+            const textClass = isFeatured && interval.id === 'prompta-ai'
+              ? 'text-white'
+              : 'text-gray-900';
 
             return (
               <div
-                key={idx}
-                className={`absolute flex flex-col justify-center items-center p-2 rounded-md shadow-lg ${interval.color}
-                  transition-all duration-200 cursor-pointer hover:scale-105 hover:shadow-xl hover:opacity-100`}
+                key={interval.id}
+                className={`absolute flex flex-col justify-center items-center px-1.5 py-1 rounded-md shadow-lg overflow-hidden ${interval.color}
+                  transition-all duration-200 cursor-pointer hover:shadow-xl hover:opacity-100
+                  ${isFeatured ? 'ring-2 ring-white font-bold z-10' : ''}
+                  ${isEducation ? 'ring-2 ring-white/80 border border-white' : ''}`}
                 style={{
                   left: `${left}px`,
-                  top: `${interval.row * 80 + 50}px`, // Adjusted top spacing: 80px per row, 50px base offset from top
+                  top: `${interval.row * 88 + 50}px`,
                   width: `${displayWidth}px`,
-                  height: '60px', // Fixed height for intervals
-                  zIndex: 2,
-                  opacity: 0.9,
+                  height: '72px',
+                  zIndex: isFeatured ? 4 : 2,
+                  opacity: isFeatured || isEducation ? 1 : 0.9,
                 }}
-                onClick={() => setSelectedInterval(interval)}
+                title={interval.title}
+                onClick={() => onSelectExperience(interval.id)}
               >
-                <div className="flex flex-col items-center justify-center w-full mt-1 px-1">
-                  <span className="font-semibold text-xs sm:text-sm text-gray-800 text-center truncate w-full px-1">{interval.title}</span>
-                  <span 
-                    className="sm:text-xs text-gray-700 mt-0.5 truncate w-full px-1 text-center"
-                    style={{ fontSize: '0.625rem' }} // Ensures date is smaller than title on mobile
-                  >
-                    {interval.start.substring(0,7)} - {interval.end.substring(0,7)}
+                <div className="flex flex-col items-center justify-center w-full min-w-0 px-1">
+                  <span className={`${isFeatured || isEducation ? 'font-bold' : 'font-semibold'} ${isCompact ? 'text-[10px] sm:text-xs' : 'text-xs sm:text-sm'} ${textClass} text-center leading-tight w-full break-words`}>
+                    {label}
                   </span>
+                  {!isCompact && (
+                    <span
+                      className={`mt-0.5 w-full text-center leading-tight ${isFeatured && interval.id === 'prompta-ai' ? 'text-violet-100' : 'text-gray-700'}`}
+                      style={{ fontSize: '0.625rem' }}
+                    >
+                      {interval.duration}
+                    </span>
+                  )}
+                  {interval.current && isCompact && (
+                    <span className="mt-0.5 text-[10px] text-violet-100 w-full text-center">Present</span>
+                  )}
                 </div>
               </div>
             );
           })}
         </div>
       </div>
-      <IntervalModal
-        isOpen={selectedInterval !== null}
-        onClose={() => setSelectedInterval(null)}
-        interval={selectedInterval}
-      />
     </div>
   );
 }

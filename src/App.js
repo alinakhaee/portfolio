@@ -1,19 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import Header from './components/Header';
 import MainContent from './components/MainContent';
-import WorkCards from './components/WorkCards';
+import WorkSection from './components/WorkSection';
 import chatImg from './chat.svg';
-import StoryTimeline from './components/StoryTimeLine';
 import ContactForm from './components/ContactForm';
 import AnimatedStarBackground from './components/AnimatedGradientBackground';
-import SkillsRadarChart from './components/SkillsRadarChart';
-import ProjectCards from './components/ProjectCards';
 
 const sectionGradientColors = {
-  Hey: { start: '#facf25', end: '#fffbe6' },
+  Hey: { start: '#071525', end: '#16375a' },
   Work: { start: '#080e5c', end: '#bbbcf0' },
-  Skills: { start: '#300769', end: '#a69cb5' },
-  Chat: { start: '#267de0', end: '#d0d9f5' },
+  Chat: { start: '#8a3b22', end: '#f3d2b5' },
 };
 
 // const sectionColors = {
@@ -78,28 +74,7 @@ export default function App() {
   if (selectedSection === 'Hey') {
     content = <MainContent />;
   } else if (selectedSection === 'Work') {
-    content = (
-      <>
-      <div className="flex flex-col items-center justify-start mt-5 overflow-x-auto">
-          <StoryTimeline />
-        </div>
-      <div className="flex flex-col items-center justify-start mt-10 w-full px-4 flex-grow">
-        <h1 className="text-4xl font-bold text-gray-100 mb-10 text-center">
-          Related Experience
-        </h1>
-        <div className="flex-grow w-full flex flex-col">
-          <WorkCards />
-        </div>
-      </div>
-      </>
-    );
-  } else if (selectedSection === 'Skills') {
-    content = (
-      <div className="flex flex-col items-center justify-start mt-5 overflow-y-auto space-y-12 p-4">
-        <SkillsRadarChart />
-        <ProjectCards />
-      </div>
-    );
+    content = <WorkSection />;
   } else if (selectedSection === 'Chat') {
     content = (
       <div className="flex flex-col items-center justify-start mt-5 p-4 md:p-8 text-white flex-grow">
@@ -109,9 +84,6 @@ export default function App() {
             <div className="md:w-1/2 flex flex-col justify-center">
               <div className="px-4">
                 <h1 className="text-5xl font-bold mb-6">Contact Me</h1>
-                <p className="mb-6 text-lg">
-                  If you have a bright idea, or just want to say hi, use the form or <a href="mailto:alinakhaeisharif@gmail.com" className="underline hover:text-gray-300">Send me an email</a>
-                </p>
               </div>
               <div className="mt-8 text-center md:text-left">
                 <img src={chatImg} alt="Chat Illustration" className="mx-auto aspect-square w-[70vw] sm:w-[60vw] md:w-[40vw] lg:w-[35vw] xl:w-[25vw] max-w-[100vw]" />
@@ -124,18 +96,18 @@ export default function App() {
                   People illustrations by Storyset
                 </a>
                 <div className="mt-auto">
-                  <hr className="border-gray-600 my-6" />
-                  {/* <div className="mb-4">
-                    <p className="text-sm text-gray-400 uppercase tracking-wider">Phone</p>
-                    <p className="text-lg">+61 (8) 94717645</p>
-                  </div> */}
-                  <div className="mb-4">
-                    <p className="text-sm text-blue-800 uppercase tracking-wider font-bold">Email</p>
-                    <p className="text-lg">alinakhaeisharif@gmail.com</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-blue-800 uppercase tracking-wider font-bold">Address</p>
-                    <p className="text-lg">Toronto, ON, Canada</p>
+                  <hr className="border-amber-100/40 my-6" />
+                  <div className="text-center md:text-left">
+                    <p className="text-lg leading-relaxed">
+                      Write to me at{' '}
+                      <a
+                        href="mailto:alinakhaeisharif@gmail.com"
+                        className="underline underline-offset-2 hover:text-amber-100"
+                      >
+                        alinakhaeisharif@gmail.com
+                      </a>
+                      ; I'm in Toronto downtown.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -150,23 +122,12 @@ export default function App() {
                   href="https://www.linkedin.com/in/ali-nakhaeisharif/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150"
+                  className="flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-orange-800 hover:bg-orange-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-600 transition-colors duration-150"
                   aria-label="LinkedIn Profile"
                 >
                   {/* Replace with LinkedIn SVG logo if available */}
                   <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" clipRule="evenodd" /></svg>
                   LinkedIn
-                </a>
-                <a 
-                  href="https://github.com/alinakhaee"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gray-700 hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-600 transition-colors duration-150"
-                  aria-label="GitHub Profile"
-                >
-                  {/* Replace with GitHub SVG logo if available */}
-                  <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.419 2.865 8.166 6.839 9.489.5.09.682-.217.682-.482 0-.237-.009-.866-.014-1.702-2.782.602-3.369-1.34-3.369-1.34-.455-1.156-1.11-1.465-1.11-1.465-.909-.62.069-.608.069-.608 1.004.074 1.532 1.03 1.532 1.03.891 1.529 2.341 1.089 2.91.833.091-.647.349-1.086.635-1.335-2.22-.252-4.555-1.11-4.555-4.942 0-1.091.39-1.984 1.029-2.682-.103-.253-.446-1.27.098-2.642 0 0 .84-.269 2.75 1.025A9.548 9.548 0 0112 6.836c.85.004 1.705.114 2.505.336 1.909-1.294 2.748-1.025 2.748-1.025.546 1.372.203 2.389.1 2.642.64.698 1.028 1.591 1.028 2.682 0 3.841-2.337 4.686-4.565 4.935.358.307.679.917.679 1.849 0 1.335-.012 2.412-.012 2.739 0 .267.18.577.687.48C19.138 20.162 22 16.418 22 12c0-5.523-4.477-10-10-10z" clipRule="evenodd" /></svg>
-                  GitHub
                 </a>
               </div>
             </div>
